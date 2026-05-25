@@ -1,0 +1,48 @@
+services:
+  mongo:
+    image: mongo:7
+    command:
+      [
+        "mongod",
+        "--quiet",
+        "--setParameter",
+        "logComponentVerbosity={storage:{verbosity:0}}",
+      ]
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      MONGO_URI: mongodb://mongo:27017/recruitment_task
+      CLIENT_ORIGIN: http://localhost:5174
+      JWT_SECRET: local-recruitment-task-secret
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./apps/api/src:/app/apps/api/src
+    depends_on:
+      - mongo
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: http://localhost:3001
+    ports:
+      - "5174:5173"
+    volumes:
+      - ./apps/web/src:/app/apps/web/src
+      - ./apps/web/index.html:/app/apps/web/index.html
+    depends_on:
+      - api
+
+volumes:
+  mongo_data:
