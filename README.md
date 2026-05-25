@@ -2,13 +2,6 @@
 
 Monorepo z przykładową aplikacją SaaS: React + TypeScript, NestJS + TypeScript i MongoDB. Aplikacja pozwala zarejestrować organizację, zalogować użytkownika, zarządzać członkami organizacji oraz zapisać preferencje widoku.
 
-## Szybki Start
-
-Wymagania:
-
-- Docker
-- Docker Compose
-
 Uruchomienie pełnego stacka:
 
 ```bash
@@ -21,45 +14,25 @@ Adresy:
 - API: http://localhost:3001
 - MongoDB działa tylko wewnątrz sieci Docker Compose
 
-Zatrzymanie aplikacji:
-
-```bash
-docker compose down
-```
-
-Usunięcie danych MongoDB:
-
-```bash
-docker compose down -v
-```
-
-Do pracy lokalnej w IDE warto zainstalować zależności na hoście:
-
-```bash
-npm install
-```
-
-Projekt ma `.nvmrc` ustawione na Node 22.
-
 ## Testy
 
 Frontend:
 
 ```bash
-nvm exec 22 npm --workspace apps/web run test
+ npm --workspace apps/web run test
 ```
 
 Backend:
 
 ```bash
-nvm exec 22 npm --workspace apps/api run test
+ npm --workspace apps/api run test
 ```
 
 Build:
 
 ```bash
-nvm exec 22 npm --workspace apps/web run build
-nvm exec 22 npm --workspace apps/api run build
+ npm --workspace apps/web run build
+ npm --workspace apps/api run build
 ```
 
 ## Struktura
@@ -114,8 +87,6 @@ Frontend używa:
 - React Router
 - Vitest + Testing Library
 
-Po starcie aplikacji frontend próbuje odbudować sesję przez `GET /auth/profile` i równolegle pobiera `GET /preferences`. Preferencje są trzymane w osobnym store i sterują m.in. motywem oraz kolumnami tabeli użytkowników.
-
 Routing:
 
 - `/login`
@@ -124,28 +95,10 @@ Routing:
 - `/users`
 - `/admin`
 
-## Dane
+## Parę słów od Developera
 
-Główne kolekcje MongoDB:
-
-- `Organization`: `name`, `createdAt`
-- `User`: `firstName`, `lastName`, `email`, `password`, `organizationId`, `role`
-- `Preferences`: `userId`, `theme`, `tablePreferences`, `updatedAt`
-
-Hasła są hashowane przez `bcrypt`. Email użytkownika jest unikalny globalnie.
-
-## Możliwa Rozbudowa
-
-Kierunki, które naturalnie rozwijają projekt:
-
-- test integracyjny rejestracji/logowania na backendzie z testową bazą MongoDB,
-- test UI dla całego flow preferencji: save, reset, błędy walidacji,
-- wspólny kontrakt typów API między frontendem i backendem,
-- wydzielenie domyślnych preferencji backendu do jednej stałej,
-- centralne komunikaty błędów backendu,
-- obsługa wygasania sesji po stronie frontendu,
-- prosty audit log dla zmian użytkowników,
-- paginacja i wyszukiwanie użytkowników,
-- E2E test Playwright dla rejestracji, logowania i dodania użytkownika.
-
-Projekt celowo nie zawiera email verification, password reset, OAuth, zaawansowanego RBAC ani produkcyjnej infrastruktury. Zakres jest ograniczony do czytelnego, działającego slice'u rekrutacyjnego.
+- posłuzyłem sie AI by w pewnych kwestiach przyspieszyć sobie prace i nie marnować czasu np. na tworzenie designu
+- zadanie powinno pokrywać wszystkie kryteria rekrutacyjne
+- jest kilka unite testów na front i backend pokrywające najwaniesze funkcjonalnosci w realnym projekcie coverage powinien pokrywać ok 70% kodu
+- w mozna było by pomyśeć o uzyciu msw (mock service worker) dla odpytywania backendu ale ze backend jest niewielki i funkcjonuje tylko lokalnie w dockerze uznałem ze nie było warto zaprzatać sobie tym głowy
+- czesc frontendu nie jest wydzielona na mniejsze komponenty bo w wiekszosci przypadków nie przekraczały ok 150 linii. nie warto bylo na potrzeby taska rozdrabniac sie i marnowac czas, choc zdaje sobie sprawe ze w realnym projekcie sprawa wyglada inaczej
